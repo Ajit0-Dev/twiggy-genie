@@ -13,10 +13,17 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
+    const cause =
+      err instanceof Error && "cause" in err && err.cause instanceof Error
+        ? err.cause.message
+        : undefined;
+    const hasDbEnv = Boolean(process.env.DATABASE_URL?.trim());
     return NextResponse.json(
       {
         status: "degraded",
+        hasDatabaseUrl: hasDbEnv,
         error: err instanceof Error ? err.message : "Database unreachable",
+        ...(cause ? { cause } : {}),
       },
       { status: 503 }
     );
