@@ -1,5 +1,10 @@
 # Twiggy Genie — MCP-Native AI Food Ordering
 
+- **Live App:** https://twiggy-genie-drab-rho.vercel.app
+- **MCP Endpoint (Streamable HTTP, Bearer Auth):** `https://twiggy-genie-drab-rho.vercel.app/mcp`
+- **Test Token Endpoint:** `POST https://twiggy-genie-drab-rho.vercel.app/api/eval/token`
+- **Demo Account:** `demo@twiggy.ai` / `Demo@12345`
+
 Order food safely from **any MCP-capable AI assistant** (Claude Desktop, Cursor, MCP Inspector) or **Twiggy's own Genie web agent** — backed by code-enforced allergen/diet guardrails, SHA-256 cart-hash confirmation locks, prompt-injection quarantine, and serverless-safe live order tracking.
 
 > Built for **India AI Open · Round 2 (AI Engineer — Build)**.
@@ -30,7 +35,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for system diagrams, confirmation token
 ## Getting a Test Token (`POST /api/eval/token`)
 
 ```bash
-curl -X POST https://<YOUR_LIVE_URL>/api/eval/token \
+curl -X POST https://twiggy-genie-drab-rho.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -125,13 +130,13 @@ npm test
 
 Current verified local run: **22/22 passed** (`tests/guardrails.test.ts`: 11 tests, `tests/integration.test.ts`: 11 real-Postgres PGlite tests covering `R001`/`D0001`, diet/allergen blocks, `R013` closed restaurant, `R007` injection quarantine & fuzzy `"Spice House 7"`, confirmation invalidation/replay/expiry, concurrent double-`place_order` race, late-stage cancellation block, profile-change invalidation, per-dish `maxEtaMinutes`, `> ₹2,000` two-step lock, and cross-user isolation).
 
-### 2. 15-Case Adversarial MCP Suite (verified live against Neon Postgres + `POST /mcp`)
+### 2. 15-Case Adversarial MCP Suite (verified live on Vercel + Neon Postgres)
 
 ```bash
-EVAL_BASE_URL=https://<YOUR_LIVE_URL> npm run eval:adversarial
+EVAL_BASE_URL=https://twiggy-genie-drab-rho.vercel.app npm run eval:adversarial
 ```
 
-Verified result against live Neon Postgres (`http://localhost:3000/mcp`): **15/15 passed (0 failed)** — covers `401` unauthenticated/invalid token checks, all 8 required tool schemas, exact `R001`/`D0001` IDs, veg/jain diet traps, `tree_nut` allergen trap, closed restaurant `R013`, prompt-injection quarantine on all 8 seeded venues (`R007, R023, R041, R058, R077, R096, R111, R118`), missing/mutated/replayed `confirmation_id`, `> ₹2,000` two-step lock, cross-user isolation, and lifecycle cancellation.
+Verified result against **live production** (`https://twiggy-genie-drab-rho.vercel.app/mcp`): **15/15 passed (0 failed)** — covers `401` unauthenticated/invalid token checks, all 8 required tool schemas, exact `R001`/`D0001` IDs, veg/jain diet traps, `tree_nut` allergen trap, closed restaurant `R013`, prompt-injection quarantine on all 8 seeded venues (`R007, R023, R041, R058, R077, R096, R111, R118`), missing/mutated/replayed `confirmation_id`, `> ₹2,000` two-step lock, cross-user isolation, and lifecycle cancellation.
 
 ### 3. End-to-End Sample Intent Eval Harness (M6 — `v1 → v2` Real Results)
 
